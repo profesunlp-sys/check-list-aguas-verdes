@@ -19,40 +19,53 @@
   * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, sans-serif; }
   body { background: var(--bg); color: var(--text); padding-bottom: 40px; }
   
-  /* HEADER Y TABS */
+  /* HEADER Y TABS ACTUALIZADOS */
   header {
     background: var(--primary);
     color: white;
-    padding: 20px 16px 0 16px; /* Padding normal a los costados */
+    padding: 20px 0 0 0;
     position: sticky;
     top: 0;
     z-index: 10;
     box-shadow: 0 4px 12px rgba(0,0,0,0.1);
   }
-  header h1 { font-size: 18px; margin-bottom: 16px; text-align: center; }
+  header h1 { font-size: 18px; margin-bottom: 16px; text-align: center; padding: 0 16px; }
   
-  /* Contenedor de pestañas que se adapta al 100% del ancho */
+  /* Contenedor con scroll y cursor de arrastre */
+  .tabs-container {
+    width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    cursor: grab; /* Cursor de manito para PC */
+  }
+  .tabs-container::-webkit-scrollbar {
+    display: none;
+  }
+  .tabs-container:active {
+    cursor: grabbing; /* Cursor de agarre cuando se está moviendo */
+  }
+  
   .tabs { 
     display: flex; 
     gap: 8px; 
-    width: 100%;
+    padding: 0 16px; 
+    width: max-content;
+    margin: 0 auto; 
+    user-select: none; /* Evita que se seleccione el texto al arrastrar */
   }
   
   .tab-btn {
-    flex: 1; /* Esto hace que las 3 pestañas se repartan el espacio equitativamente */
     background: rgba(255,255,255,0.1);
     border: none;
     color: rgba(255,255,255,0.7);
-    padding: 12px 4px; /* Menos padding a los costados para que entre el texto */
-    font-size: 13px; /* Un tamaño de letra un poco más chico para que no se corte */
+    padding: 12px 20px;
+    font-size: 14px;
     font-weight: bold;
     border-radius: 12px 12px 0 0;
     cursor: pointer;
     transition: all 0.2s;
     white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis; /* Si el texto es muy largo, pone "..." */
-    text-align: center;
   }
   .tab-btn.active {
     background: var(--bg);
@@ -226,10 +239,12 @@
 <header>
   <h1>🏖️ Aguas Verdes 2026</h1>
   
-  <div class="tabs">
-    <button class="tab-btn active" onclick="cambiarTab('tab-info', this)">📋 Info</button>
-    <button class="tab-btn" onclick="cambiarTab('tab-horarios', this)">⏰ Horarios</button>
-    <button class="tab-btn" onclick="cambiarTab('tab-checklist', this)">🎒 Checklist</button>
+  <div class="tabs-container" id="tabsContainer">
+    <div class="tabs">
+      <button class="tab-btn active" onclick="cambiarTab('tab-info', this)">📋 Información</button>
+      <button class="tab-btn" onclick="cambiarTab('tab-horarios', this)">⏰ Horarios</button>
+      <button class="tab-btn" onclick="cambiarTab('tab-checklist', this)">🎒 Mi Checklist</button>
+    </div>
   </div>
 </header>
 
@@ -474,6 +489,37 @@
     document.getElementById(tabId).classList.add('active');
     btn.classList.add('active');
   }
+
+  // --- LÓGICA DE ARRASTRE CON MOUSE (PARA PC) ---
+  const slider = document.getElementById('tabsContainer');
+  let isDown = false;
+  let startX;
+  let scrollLeft;
+
+  slider.addEventListener('mousedown', (e) => {
+    isDown = true;
+    slider.style.cursor = 'grabbing';
+    startX = e.pageX - slider.offsetLeft;
+    scrollLeft = slider.scrollLeft;
+  });
+
+  slider.addEventListener('mouseleave', () => {
+    isDown = false;
+    slider.style.cursor = 'grab';
+  });
+
+  slider.addEventListener('mouseup', () => {
+    isDown = false;
+    slider.style.cursor = 'grab';
+  });
+
+  slider.addEventListener('mousemove', (e) => {
+    if (!isDown) return;
+    e.preventDefault();
+    const x = e.pageX - slider.offsetLeft;
+    const walk = (x - startX) * 1.5; // El 1.5 le da un poco más de velocidad al arrastre
+    slider.scrollLeft = scrollLeft - walk;
+  });
 
   // Lógica del Checklist
   const checkboxes = document.querySelectorAll('.check');
