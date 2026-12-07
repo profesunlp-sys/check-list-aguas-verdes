@@ -31,15 +31,19 @@
   }
   header h1 { font-size: 18px; margin-bottom: 16px; text-align: center; padding: 0 16px; }
   
-  /* Contenedor con scroll y alineación centrada */
+  /* Contenedor con scroll y cursor de arrastre */
   .tabs-container {
     width: 100%;
     overflow-x: auto;
     -webkit-overflow-scrolling: touch;
-    scrollbar-width: none; /* Oculta la barra en Firefox */
+    scrollbar-width: none;
+    cursor: grab; /* Cursor de manito para PC */
   }
   .tabs-container::-webkit-scrollbar {
-    display: none; /* Oculta la barra en Chrome/Safari */
+    display: none;
+  }
+  .tabs-container:active {
+    cursor: grabbing; /* Cursor de agarre cuando se está moviendo */
   }
   
   .tabs { 
@@ -47,7 +51,8 @@
     gap: 8px; 
     padding: 0 16px; 
     width: max-content;
-    margin: 0 auto; /* ESTO CENTRA LAS PESTAÑAS EN PANTALLAS GRANDES */
+    margin: 0 auto; 
+    user-select: none; /* Evita que se seleccione el texto al arrastrar */
   }
   
   .tab-btn {
@@ -234,7 +239,7 @@
 <header>
   <h1>🏖️ Aguas Verdes 2026</h1>
   
-  <div class="tabs-container">
+  <div class="tabs-container" id="tabsContainer">
     <div class="tabs">
       <button class="tab-btn active" onclick="cambiarTab('tab-info', this)">📋 Información</button>
       <button class="tab-btn" onclick="cambiarTab('tab-horarios', this)">⏰ Horarios</button>
@@ -484,6 +489,37 @@
     document.getElementById(tabId).classList.add('active');
     btn.classList.add('active');
   }
+
+  // --- LÓGICA DE ARRASTRE CON MOUSE (PARA PC) ---
+  const slider = document.getElementById('tabsContainer');
+  let isDown = false;
+  let startX;
+  let scrollLeft;
+
+  slider.addEventListener('mousedown', (e) => {
+    isDown = true;
+    slider.style.cursor = 'grabbing';
+    startX = e.pageX - slider.offsetLeft;
+    scrollLeft = slider.scrollLeft;
+  });
+
+  slider.addEventListener('mouseleave', () => {
+    isDown = false;
+    slider.style.cursor = 'grab';
+  });
+
+  slider.addEventListener('mouseup', () => {
+    isDown = false;
+    slider.style.cursor = 'grab';
+  });
+
+  slider.addEventListener('mousemove', (e) => {
+    if (!isDown) return;
+    e.preventDefault();
+    const x = e.pageX - slider.offsetLeft;
+    const walk = (x - startX) * 1.5; // El 1.5 le da un poco más de velocidad al arrastre
+    slider.scrollLeft = scrollLeft - walk;
+  });
 
   // Lógica del Checklist
   const checkboxes = document.querySelectorAll('.check');
