@@ -19,30 +19,47 @@
   * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, sans-serif; }
   body { background: var(--bg); color: var(--text); padding-bottom: 40px; }
   
-  /* HEADER Y TABS */
+  /* HEADER Y TABS ACTUALIZADOS */
   header {
     background: var(--primary);
     color: white;
-    padding: 20px 16px 0 16px;
+    padding: 20px 0 0 0; /* Sin padding a los costados para que el scroll llegue al borde */
     position: sticky;
     top: 0;
     z-index: 10;
     box-shadow: 0 4px 12px rgba(0,0,0,0.1);
   }
-  header h1 { font-size: 18px; margin-bottom: 16px; text-align: center; }
+  header h1 { font-size: 18px; margin-bottom: 16px; text-align: center; padding: 0 16px; }
   
-  .tabs { display: flex; gap: 8px; }
+  /* Contenedor con scroll horizontal */
+  .tabs-container {
+    width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch; /* Suavidad en iOS */
+    scrollbar-width: none; /* Oculta la barra en Firefox */
+  }
+  .tabs-container::-webkit-scrollbar {
+    display: none; /* Oculta la barra en Chrome/Safari */
+  }
+  
+  .tabs { 
+    display: flex; 
+    gap: 8px; 
+    padding: 0 16px; /* Padding interno para que no queden pegadas al borde */
+    width: max-content; /* Hace que el contenedor sea tan ancho como las pestañas */
+  }
+  
   .tab-btn {
-    flex: 1;
     background: rgba(255,255,255,0.1);
     border: none;
     color: rgba(255,255,255,0.7);
-    padding: 12px 6px;
-    font-size: 13px;
+    padding: 12px 20px; /* Un poco más de ancho para que se toquen fácil */
+    font-size: 14px;
     font-weight: bold;
     border-radius: 12px 12px 0 0;
     cursor: pointer;
     transition: all 0.2s;
+    white-space: nowrap; /* Evita que el texto se corte en dos líneas */
   }
   .tab-btn.active {
     background: var(--bg);
@@ -215,10 +232,14 @@
 
 <header>
   <h1>🏖️ Aguas Verdes 2026</h1>
-  <div class="tabs">
-    <button class="tab-btn active" onclick="cambiarTab('tab-info', this)">📋 Info</button>
-    <button class="tab-btn" onclick="cambiarTab('tab-horarios', this)">⏰ Horarios</button>
-    <button class="tab-btn" onclick="cambiarTab('tab-checklist', this)">🎒 Checklist</button>
+  
+  <!-- NUEVO CONTENEDOR DE TABS CON SCROLL -->
+  <div class="tabs-container">
+    <div class="tabs">
+      <button class="tab-btn active" onclick="cambiarTab('tab-info', this)">📋 Información</button>
+      <button class="tab-btn" onclick="cambiarTab('tab-horarios', this)">⏰ Horarios</button>
+      <button class="tab-btn" onclick="cambiarTab('tab-checklist', this)">🎒 Mi Checklist</button>
+    </div>
   </div>
 </header>
 
