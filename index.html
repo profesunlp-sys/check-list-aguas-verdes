@@ -1,0 +1,512 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Viaje Aguas Verdes 2026 - Info, Horarios y Checklist</title>
+<style>
+  :root {
+    --primary: #3b5bdb;
+    --bg: #f8fafc;
+    --card: #ffffff;
+    --text: #1e293b;
+    --muted: #64748b;
+    --green: #10b981;
+    --orange: #f59e0b;
+    --red: #ef4444;
+    --border: #e2e8f0;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, sans-serif; }
+  body { background: var(--bg); color: var(--text); padding-bottom: 40px; }
+  
+  /* HEADER Y TABS */
+  header {
+    background: var(--primary);
+    color: white;
+    padding: 20px 16px 0 16px;
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+  }
+  header h1 { font-size: 18px; margin-bottom: 16px; text-align: center; }
+  
+  .tabs { display: flex; gap: 8px; }
+  .tab-btn {
+    flex: 1;
+    background: rgba(255,255,255,0.1);
+    border: none;
+    color: rgba(255,255,255,0.7);
+    padding: 12px 6px;
+    font-size: 13px;
+    font-weight: bold;
+    border-radius: 12px 12px 0 0;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .tab-btn.active {
+    background: var(--bg);
+    color: var(--primary);
+  }
+
+  /* CONTENEDOR PRINCIPAL */
+  .container { padding: 16px; max-width: 600px; margin: 0 auto; display: none; }
+  .container.active { display: block; }
+
+  /* PROGRESO CHECKLIST */
+  .progress-container {
+    background: #e2e8f0;
+    border-radius: 99px;
+    height: 24px;
+    position: relative;
+    overflow: hidden;
+    margin-bottom: 16px;
+  }
+  .progress-bar {
+    background: var(--green);
+    height: 100%;
+    width: 0%;
+    transition: width 0.3s ease;
+    border-radius: 99px;
+  }
+  .progress-text {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 12px;
+    font-weight: bold;
+    color: #1e293b;
+  }
+
+  /* TARJETAS Y CHECKLIST */
+  .card {
+    background: var(--card);
+    border-radius: 12px;
+    padding: 16px;
+    margin-bottom: 16px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+    border: 1px solid var(--border);
+  }
+  .card-title {
+    font-size: 16px;
+    font-weight: 800;
+    margin-bottom: 12px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--primary);
+  }
+  .item {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 12px 0;
+    border-bottom: 1px solid var(--border);
+    cursor: pointer;
+    user-select: none;
+  }
+  .item:last-child { border-bottom: none; padding-bottom: 0; }
+  .item input {
+    appearance: none;
+    width: 24px;
+    height: 24px;
+    border: 2px solid var(--muted);
+    border-radius: 6px;
+    flex-shrink: 0;
+    cursor: pointer;
+    position: relative;
+    margin-top: 2px;
+    transition: all 0.2s;
+  }
+  .item input:checked { background: var(--green); border-color: var(--green); }
+  .item input:checked::after {
+    content: '✓';
+    position: absolute;
+    color: white;
+    font-size: 16px;
+    font-weight: bold;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+  }
+  .item-text {
+    font-size: 15px;
+    line-height: 1.4;
+    transition: all 0.2s;
+  }
+  .item input:checked + .item-text {
+    text-decoration: line-through;
+    color: var(--muted);
+  }
+
+  /* INFO GENERAL Y HORARIOS */
+  .info-block { margin-bottom: 12px; font-size: 15px; line-height: 1.5; }
+  .info-block strong { color: var(--primary); }
+  .alert-box {
+    background: #fef2f2;
+    border-left: 4px solid var(--red);
+    padding: 12px;
+    border-radius: 8px;
+    font-size: 14px;
+    margin-bottom: 16px;
+    color: #991b1b;
+  }
+  .warning-box {
+    background: #fffbeb;
+    border-left: 4px solid var(--orange);
+    padding: 12px;
+    border-radius: 8px;
+    font-size: 14px;
+    margin-bottom: 16px;
+    color: #92400e;
+  }
+  ul { padding-left: 20px; margin-top: 8px; margin-bottom: 8px; }
+  li { margin-bottom: 6px; }
+
+  .horario-card {
+    background: #f0f4ff;
+    border: 2px solid var(--primary);
+    border-radius: 12px;
+    padding: 16px;
+    margin-bottom: 12px;
+  }
+  .horario-title {
+    font-size: 18px;
+    font-weight: 800;
+    color: var(--primary);
+    margin-bottom: 4px;
+  }
+  .horario-sub {
+    font-size: 13px;
+    font-weight: bold;
+    color: var(--muted);
+    margin-bottom: 12px;
+  }
+  .lista-nenas {
+    list-style: none;
+    padding: 0;
+  }
+  .lista-nenas li {
+    font-size: 15px;
+    padding: 6px 0;
+    border-bottom: 1px dashed #cbd5e0;
+  }
+  .lista-nenas li:last-child { border-bottom: none; }
+
+  .reset-btn {
+    display: block;
+    width: 100%;
+    padding: 12px;
+    background: white;
+    border: 2px solid var(--border);
+    color: var(--muted);
+    border-radius: 10px;
+    font-size: 14px;
+    font-weight: bold;
+    text-align: center;
+    cursor: pointer;
+    margin-top: 20px;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>🏖️ Aguas Verdes 2026</h1>
+  <div class="tabs">
+    <button class="tab-btn active" onclick="cambiarTab('tab-info', this)">📋 Info</button>
+    <button class="tab-btn" onclick="cambiarTab('tab-horarios', this)">⏰ Horarios</button>
+    <button class="tab-btn" onclick="cambiarTab('tab-checklist', this)">🎒 Checklist</button>
+  </div>
+</header>
+
+<!-- PESTAÑA 1: INFORMACIÓN GENERAL -->
+<div id="tab-info" class="container active">
+  
+  <div class="card" style="border: 2px solid var(--primary); background: #f0f4ff;">
+    <div class="card-title" style="color: var(--primary); margin-bottom: 8px;">🚌 Horarios de Salida y Regreso</div>
+    
+    <div class="info-block" style="margin-bottom: 12px;">
+      <strong>IDA — Viernes 11/12</strong><br>
+      🕣 Concentración: <strong>8:00 hs</strong> (Presentación de Documentación)<br>
+      🕣 Salida: <strong>8:30 hs</strong><br>
+      📍 Lugar: <strong>50 y 117</strong>
+    </div>
+    
+    <div class="info-block" style="margin-bottom: 12px;">
+      <strong>VUELTA — Domingo 13/12</strong><br>
+      🕣 Hora: <strong>A confirmar</strong><br>
+      📍 Lugar: <strong>50 y 117</strong>
+    </div>
+
+    <div style="margin-top: 16px; font-size: 15px; color: var(--text); border-top: 1px solid #cbd5e0; padding-top: 12px;">
+      <strong>Servicios Contratados:</strong><br>
+      🚌 Transporte: <strong>R.A.Y.S.</strong><br>
+      🏨 Alojamiento: <strong>Departamentos Unicornio</strong>
+    </div>
+  </div>
+
+  <div class="alert-box">
+    <strong>⚠️ ENTREGA DE DOCUMENTACIÓN (¡FECHA ACTUALIZADA!)</strong><br>
+    Se recibirá la documentación solicitada <strong>el Jueves 3/12</strong> (última clase) <strong>y/o el Viernes 11/12</strong> antes de salir. Recuerden que el Martes 8 es feriado y no hay actividad.
+  </div>
+
+  <div class="card">
+    <div class="card-title">📱 Reglas de Comunicación</div>
+    <div class="warning-box" style="margin-bottom:12px;">
+      <strong>NO está permitido que las niñas lleven sus celulares.</strong>
+    </div>
+    <p>Los teléfonos de los profesores a cargo estarán disponibles para comunicarnos con las familias, cuando lo consideremos necesario.</p>
+    <p style="margin-top:8px;">Las familias que viajen <strong>podrán ver a su hija durante el Torneo</strong> desde el sector del público.</p>
+  </div>
+
+  <div class="card">
+    <div class="card-title">⚠️ Aviso 1: Acceso al Recinto</div>
+    <p>La Federación Bonaerense de Gimnasia informó que las familias y acompañantes <strong>NO PODRÁN INGRESAR AL SECTOR DE COMPETENCIA.</strong></p>
+    <p style="margin-top:8px;"><strong>El acceso es exclusivo para:</strong></p>
+    <ul>
+      <li>Gimnastas</li>
+      <li>Entrenadores acreditados</li>
+      <li>Jueces</li>
+      <li>Personal autorizado</li>
+    </ul>
+    <p style="margin-top:8px;">Por este motivo, no se podrá ingresar para sacar fotos, saludar, cuidar a las gimnastas en los tiempos libres, ni entregarles comida o pertenencias. Todo esto se hará desde el sector del público debidamente señalizado.</p>
+    <p style="margin-top:8px; color: var(--red);"><strong>Les pedimos colaboración para respetar esta disposición, ya que ante un incumplimiento podría aplicarse una sanción a nuestra institución.</strong></p>
+  </div>
+
+  <div class="card">
+    <div class="card-title">⚠️ Aviso 2: Alimentación</div>
+    <p>Para organizar las comidas, necesitamos saber si alguna gimnasta tiene restricciones, alergias o intolerancias alimentarias.</p>
+    <p style="margin-top:8px;"><strong>Responder antes del Jueves 3/12:</strong></p>
+    <p style="margin-top:8px;"><em>En caso de presentar alguna restricción, deberá entregarse junto con la autorización una <strong>nota aparte, escrita</strong>, detallando las restricciones.</em></p>
+  </div>
+
+  <div class="card">
+    <div class="card-title">⚠️ Aviso 3: Elementos de la Gimnasta</div>
+    <p>Todo debe estar identificado con nombre y apellido.</p>
+    <ul>
+      <li><strong>Documentación:</strong> 2 juegos de fotocopias del DNI y 1 del carnet de Obra Social.</li>
+      <li><strong>Indumentaria:</strong> Malla de competencia, traje de baño y gorra.</li>
+      <li><strong>Peinado:</strong> Cepillo, horquillas, gel, redesilla y colitas (3 finas y 3 gruesas).</li>
+      <li><strong>Cuidado personal:</strong> Protector solar, repelente, alcohol en gel, toallón, ojotas/crocs y kit de higiene.</li>
+      <li><strong>Ropa:</strong> 3 mudas de ropa y abrigo.</li>
+      <li><strong>Dinero (Opcional):</strong> Hasta $20.000 (puede quedar bajo resguardo de la profesora).</li>
+    </ul>
+    <div class="warning-box" style="margin-top:12px; margin-bottom:0;">
+      <strong>IMPORTANTE:</strong><br>
+      • La malla debe ir en una bolsa aparte, limpia y seca.<br>
+      • <strong>Documentación organizada:</strong> Puede ser en carpeta o sobre NO cerrado. Incluir carátula con nombre, apellido y DNI de la gimnasta, detallando el contenido (aclarar si incluye la nota de restricción alimentaria).
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">⚠️ Aviso 4: Ropa Blanca / Blanquería</div>
+    <p>Cada gimnasta debe llevar su propia ropa blanca para la estadía en el alojamiento:</p>
+    <ul>
+      <li>Juego de sábanas (ajustable y sobresábana)</li>
+      <li>Funda de almohada</li>
+      <li>Toallón</li>
+      <li>Toalla de mano</li>
+      <li>Toalla para la playa</li>
+    </ul>
+    <div class="warning-box" style="margin-top:12px; margin-bottom:0;">
+      <strong>IMPORTANTE:</strong><br>
+      • Todo debe estar identificado con nombre y apellido.<br>
+      • Debe ir en una bolsa aparte para evitar que se mezcle con la ropa.<br>
+      • El alojamiento no provee ropa blanca.
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">⚠️ Aviso 5: Combi y Medicamentos</div>
+    <p><strong>🚌 Capacidad de la Combi:</strong><br>
+    Sólo se puede llevar <strong>1 bolso o carrión pequeño</strong> por pasajero (medidas máximas: 55cm x 35cm x 25cm).</p>
+    <p style="margin-top:12px;"><strong>💊 Administración de Medicamentos:</strong><br>
+    Si su hija debe tomar algún medicamento durante el viaje, deberán presentar una <strong>nota por escrito</strong> autorizando a la Profesora a cargo a administrarlo, detallando las dosis y horarios.</p>
+  </div>
+
+</div>
+
+<!-- PESTAÑA 2: HORARIOS DE COMPETENCIA -->
+<div id="tab-horarios" class="container">
+  
+  <div class="warning-box">
+    📌 <strong>Recordatorio:</strong> La entrada en calor es 10 minutos antes del horario asignado. Por favor, llegar con anticipación al predio.
+  </div>
+
+  <div class="horario-card">
+    <div class="horario-title">🕛 Turno 1: 12:00 a 15:00 hs</div>
+    <div class="horario-sub">Categorías: Infantil, Juvenil y Pre Mini</div>
+    <ul class="lista-nenas">
+      <li>👧 Intelisano, Clara (Infantil)</li>
+      <li>👧 Ferreyra Andrinolo, Irupé (Infantil)</li>
+      <li>👧 Negrin Foget, Martina Eva (Infantil)</li>
+      <li>👧 Angeloni, Isabella (Infantil)</li>
+      <li>👧 Villar Isoardi, Margarita (Juvenil)</li>
+      <li>👧 Rossell De La Serna, Fiorella Eloisa (Pre Mini)</li>
+    </ul>
+  </div>
+
+  <div class="horario-card">
+    <div class="horario-title">🕞 Turno 2: 15:30 a 18:00 hs</div>
+    <div class="horario-sub">Categoría: Mini</div>
+    <ul class="lista-nenas">
+      <li>👧 González, María Pilar</li>
+      <li>👧 Gury, Isabella</li>
+      <li>👧 Alo Fernández, Juana</li>
+      <li>👧 Iberbia, María Carmela</li>
+      <li>👧 Islas, Ana Inés</li>
+    </ul>
+  </div>
+
+  <div class="horario-card">
+    <div class="horario-title">🕕 Turno 3: 18:00 a 20:30 hs</div>
+    <div class="horario-sub">Categoría: Pre Infantil</div>
+    <ul class="lista-nenas">
+      <li>👧 Mansilla Vilcapoma, Renata</li>
+      <li>👧 Demaria Ferrari, Martina</li>
+    </ul>
+  </div>
+
+  <div class="card" style="text-align: center; margin-top: 20px; background: #e0f2fe; border-color: #bae6fd;">
+    <p style="font-size: 14px; color: #0369a1; font-weight: bold;">
+      📅 El Domingo 13/12 NO tenemos competencia.<br>
+      (Ese día es exclusivo para el Nivel E1).
+    </p>
+  </div>
+
+</div>
+
+<!-- PESTAÑA 3: CHECKLIST INTERACTIVA -->
+<div id="tab-checklist" class="container">
+  
+  <div class="progress-container">
+    <div class="progress-bar" id="progress-bar"></div>
+    <div class="progress-text" id="progress-text">0% completado</div>
+  </div>
+
+  <div class="warning-box">
+    📌 <strong>Recordatorio:</strong> Todo debe estar identificado con nombre y apellido. La malla debe ir en una bolsa aparte, limpia y seca. <br>
+    📄 <strong>Documentación:</strong> En carpeta o sobre ABIERTO, con carátula (Nombre, Apellido, DNI) y detalle del contenido.
+  </div>
+
+  <div class="card">
+    <div class="card-title">🏆 Documentación (Entregar al profe)</div>
+    <label class="item"><input type="checkbox" class="check" data-id="doc1"><span class="item-text">2 juegos de fotocopias del DNI (uno personal y otro para el Torneo)</span></label>
+    <label class="item"><input type="checkbox" class="check" data-id="doc2"><span class="item-text">1 fotocopia del carnet de Obra Social</span></label>
+    <label class="item"><input type="checkbox" class="check" data-id="doc3"><span class="item-text">Autorización firmada y completada</span></label>
+    <label class="item"><input type="checkbox" class="check" data-id="doc4"><span class="item-text">Nota de restricciones alimentarias (si aplica)</span></label>
+    <label class="item"><input type="checkbox" class="check" data-id="doc5"><span class="item-text">Nota de autorización de medicamentos (si aplica)</span></label>
+    <label class="item"><input type="checkbox" class="check" data-id="doc6"><span class="item-text">Carpeta o sobre abierto con carátula (Nombre, Apellido, DNI y contenido)</span></label>
+  </div>
+
+  <div class="card">
+    <div class="card-title">👕 Indumentaria</div>
+    <label class="item"><input type="checkbox" class="check" data-id="ind1"><span class="item-text">Malla de competencia</span></label>
+    <label class="item"><input type="checkbox" class="check" data-id="ind2"><span class="item-text">Traje de baño</span></label>
+    <label class="item"><input type="checkbox" class="check" data-id="ind3"><span class="item-text">Gorra</span></label>
+  </div>
+
+  <div class="card">
+    <div class="card-title">💇‍♀️ Peinado</div>
+    <label class="item"><input type="checkbox" class="check" data-id="pei1"><span class="item-text">Cepillo de pelo</span></label>
+    <label class="item"><input type="checkbox" class="check" data-id="pei2"><span class="item-text">Horquillas</span></label>
+    <label class="item"><input type="checkbox" class="check" data-id="pei3"><span class="item-text">Gel</span></label>
+    <label class="item"><input type="checkbox" class="check" data-id="pei4"><span class="item-text">Redesilla</span></label>
+    <label class="item"><input type="checkbox" class="check" data-id="pei5"><span class="item-text">Colitas elásticas: 3 finas y 3 gruesas</span></label>
+  </div>
+
+  <div class="card">
+    <div class="card-title">🧴 Cuidado personal</div>
+    <label class="item"><input type="checkbox" class="check" data-id="cui1"><span class="item-text">Protector solar</span></label>
+    <label class="item"><input type="checkbox" class="check" data-id="cui2"><span class="item-text">Repelente</span></label>
+    <label class="item"><input type="checkbox" class="check" data-id="cui3"><span class="item-text">Alcohol en gel</span></label>
+    <label class="item"><input type="checkbox" class="check" data-id="cui4"><span class="item-text">Toallón</span></label>
+    <label class="item"><input type="checkbox" class="check" data-id="cui5"><span class="item-text">Ojotas / Crocs</span></label>
+    <label class="item"><input type="checkbox" class="check" data-id="cui6"><span class="item-text">Kit de higiene (cepillo, pasta, jabón, shampoo)</span></label>
+  </div>
+
+  <div class="card">
+    <div class="card-title">👗 Ropa y abrigo</div>
+    <label class="item"><input type="checkbox" class="check" data-id="rop1"><span class="item-text">3 mudas de ropa</span></label>
+    <label class="item"><input type="checkbox" class="check" data-id="rop2"><span class="item-text">Abrigo (campera o buzo)</span></label>
+  </div>
+
+  <div class="card">
+    <div class="card-title">🛏️ Ropa Blanca / Blanquería</div>
+    <label class="item"><input type="checkbox" class="check" data-id="blan1"><span class="item-text">Juego de sábanas (ajustable y sobresábana)</span></label>
+    <label class="item"><input type="checkbox" class="check" data-id="blan2"><span class="item-text">Funda de almohada</span></label>
+    <label class="item"><input type="checkbox" class="check" data-id="blan3"><span class="item-text">Toallón (para el alojamiento)</span></label>
+    <label class="item"><input type="checkbox" class="check" data-id="blan4"><span class="item-text">Toalla de mano</span></label>
+    <label class="item"><input type="checkbox" class="check" data-id="blan5"><span class="item-text">Toalla para la playa</span></label>
+    <p style="font-size:12px; color:var(--muted); margin-top:8px;">Debe ir en una bolsa aparte. El alojamiento no provee ropa blanca.</p>
+  </div>
+
+  <div class="card">
+    <div class="card-title">🎒 Equipaje y Extras</div>
+    <label class="item"><input type="checkbox" class="check" data-id="eq1"><span class="item-text">1 bolso o carrión pequeño (Máx: 55x35x25 cm)</span></label>
+    <label class="item"><input type="checkbox" class="check" data-id="din1"><span class="item-text">Hasta $20.000 para gastos personales (Opcional)</span></label>
+    <p style="font-size:12px; color:var(--muted); margin-top:8px;">El dinero puede quedar bajo resguardo de la profesora si la familia lo prefiere.</p>
+  </div>
+
+  <button class="reset-btn" onclick="reiniciar()">🔄 Borrar todo y empezar de nuevo</button>
+
+</div>
+
+<script>
+  // Lógica de Pestañas
+  function cambiarTab(tabId, btn) {
+    document.querySelectorAll('.container').forEach(c => c.classList.remove('active'));
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.getElementById(tabId).classList.add('active');
+    btn.classList.add('active');
+  }
+
+  // Lógica del Checklist
+  const checkboxes = document.querySelectorAll('.check');
+  const progressBar = document.getElementById('progress-bar');
+  const progressText = document.getElementById('progress-text');
+
+  checkboxes.forEach(chk => {
+    const saved = localStorage.getItem('av_chk_' + chk.dataset.id);
+    if (saved === 'true') chk.checked = true;
+    
+    chk.addEventListener('change', (e) => {
+      localStorage.setItem('av_chk_' + chk.dataset.id, e.target.checked);
+      actualizarProgreso();
+    });
+  });
+
+  function actualizarProgreso() {
+    const total = checkboxes.length;
+    const marcados = document.querySelectorAll('.check:checked').length;
+    const porcentaje = Math.round((marcados / total) * 100);
+    
+    progressBar.style.width = porcentaje + '%';
+    progressText.innerText = porcentaje + '% completado (' + marcados + '/' + total + ')';
+    
+    if (porcentaje === 100) {
+      progressBar.style.background = '#f59e0b';
+      progressText.innerText = '¡Todo listo! 🎉';
+    } else {
+      progressBar.style.background = '#10b981';
+    }
+  }
+
+  function reiniciar() {
+    if(confirm('¿Seguro que querés borrar todas las marcas y empezar de nuevo?')) {
+      checkboxes.forEach(chk => {
+        chk.checked = false;
+        localStorage.removeItem('av_chk_' + chk.dataset.id);
+      });
+      actualizarProgreso();
+    }
+  }
+
+  actualizarProgreso();
+</script>
+
+</body>
+</html>
